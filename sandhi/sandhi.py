@@ -61,9 +61,9 @@ class Sandhi:
     def __init__(self, rules=RULES):
         self.rules = rules
 
-    def _wx_sandhi(self, first, second):
+    def _wx_sandhi(self, first, second, samarthya=False):
         complete = first + "+" + second
-        ans, ans1, ans2, cont = apavAdaniyamAH(complete)
+        ans, ans1, ans2, cont = apavAdaniyamAH(complete, samarthya=samarthya)
 
         if DEBUG:
             print(f"ans from apavAda niyama = {ans}\n")
@@ -136,11 +136,17 @@ class Sandhi:
 
         return result
 
-    def sandhi(self, w1, w2, input_scheme=sanscript.DEVANAGARI):
+    def sandhi(self, w1, w2, input_scheme=sanscript.DEVANAGARI, *, samarthya=False):
+        """
+        Generate possible sandhi forms.
+
+        Set samarthya=True only when the grammatical relation required
+        for the optional ṣatva rule (Aṣṭādhyāyī 8.3.44) is established.
+        """
         wx_w1 = tl(w1, input_scheme, sanscript.WX)
         wx_w2 = tl(w2, input_scheme, sanscript.WX)
 
-        answers = self._wx_sandhi(wx_w1, wx_w2)
+        answers = self._wx_sandhi(wx_w1, wx_w2, samarthya=samarthya)
 
         formed_sandhis = answers[0].split(":")
         sandhi_types = answers[1].split(":")
@@ -148,27 +154,27 @@ class Sandhi:
 
         answers = []
 
+        def transliterate_preserving_allophone(value):
+            # Keep the pedagogical >< marker outside the transliterator.
+            # Replacing it with underscores can be interpreted as a vowel
+            # boundary and introduce a spurious independent इ/उ.
+            return "><".join(
+                tl(part.replace("Z", "'"), sanscript.WX, input_scheme)
+                for part in value.split("><")
+            )
+
         for idx, answer in enumerate(formed_sandhis):
-            answer = answer.replace("><", "__").replace("Z", "'")
-            answer = tl(answer, sanscript.WX, input_scheme)
-            answer = answer.replace("__", "><")
+            answer = transliterate_preserving_allophone(answer)
 
             if len(sandhi_types) > idx:
-                sandhi_type = sandhi_types[idx]
-                sandhi_type = sandhi_type.replace("><", "__").replace("Z", "'")
-                sandhi_type = tl(sandhi_type, sanscript.WX, input_scheme)
-                sandhi_type = sandhi_type.replace("__", "><")
+                sandhi_type = transliterate_preserving_allophone(sandhi_types[idx])
             else:
                 sandhi_type = ""
 
             if len(sutras) > idx:
-                sutra = sutras[idx]
-                sutra = sutra.replace("><", "__").replace("Z", "'")
-                sutra = tl(sutra, sanscript.WX, input_scheme)
-                sutra = sutra.replace("__", "><")
+                sutra = transliterate_preserving_allophone(sutras[idx])
             else:
                 sutra = ""
-
             # string non-empty
             if answer:
                 answers.append([answer, sutra, sandhi_type])
