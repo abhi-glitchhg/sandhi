@@ -37,7 +37,7 @@ import re
 ###############################################################################
 
 
-def apavAdaniyamAH(an):
+def apavAdaniyamAH(an, samarthya=False):
     # my($first,$second,$ans,$ans1,$ans2,$pragqhya_cond,$others,$i,@ans);
     first = ""
     second = ""
@@ -737,10 +737,33 @@ def apavAdaniyamAH(an):
         ans2 = "aXaSSirasI paxe (8.3.47):kupvo ><ka ><pO ca (8.3.37):kupvo ><ka ><pO ca (8.3.37)"
         cont = 0
 
-    if match := re.search(r"(.*[iu])H\+([kKpP])(.*)", an):
-        ans = f"{match.group(1)}R{match.group(2)}{match.group(3)}:{match.group(1)}><{match.group(2)}{match.group(3)}:{match.group(1)}H {match.group(2)}{match.group(3)}"
-        ans1 = "sAmarWye Rawvam:RawvABAve jihvAmUlIya:RawvABAve visarga"
-        ans2 = "isusoH sAmarWye (8.3.44):kupvo><ka ><pO ca (8.3.37):kupvo><ka ><pO ca (8.3.37)"
+    if match := re.search(r"(.*[iu])H\\+([kKpP])(.*)", an):
+        # 8.3.44 (षत्व) is conditioned by सामर्थ्य. The word-final
+        # इ/उ + visarga pattern alone is not enough to establish it.
+        forms = []
+        types = []
+        sutras = []
+
+        if samarthya:
+            forms.append(f"{match.group(1)}R{match.group(2)}{match.group(3)}")
+            types.append("sAmarWye Rawvam")
+            sutras.append("isusoH sAmarWye (8.3.44)")
+
+        # Under 8.3.37 the visarga allophone depends on the following
+        # consonant: जिह्वामूलीय before क/ख, उपध्मानीय before प/फ.
+        allophone = "jihvAmUlIya" if match.group(2) in "kK" else "upaXmAnIya"
+        forms.append(f"{match.group(1)}><{match.group(2)}{match.group(3)}")
+        types.append(allophone)
+        sutras.append("kupvo><ka ><pO ca (8.3.37)")
+
+        # Retain the ordinary visarga pronunciation as an alternative.
+        forms.append(f"{match.group(1)}H {match.group(2)}{match.group(3)}")
+        types.append("visarga")
+        sutras.append("kupvo><ka ><pO ca (8.3.37)")
+
+        ans = ":".join(forms)
+        ans1 = ":".join(types)
+        ans2 = ":".join(sutras)
         cont = 0
 
     # print "ans = $ans\n";
