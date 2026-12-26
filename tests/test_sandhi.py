@@ -3,6 +3,8 @@
 """Tests for `sandhi` package."""
 
 
+import pytest
+
 from sandhi import sandhi
 from indic_transliteration.sanscript import DEVANAGARI
 
@@ -16,13 +18,23 @@ def test_avagraha():
     assert results[0][0] == "तेऽपि"
 
 
-def test_go_ashva_optional_sandhi():
-    """गो + अश्व should retain both forms permitted by the goḥ rules."""
-    results = S.sandhi("गो", "अश्व", DEVANAGARI)
+@pytest.mark.parametrize(
+    ("second", "prakriti_bhava", "avan_adesha"),
+    [
+        ("अश्व", "गो अश्व", "गवाश्व"),
+        ("अग्नि", "गो अग्नि", "गवाग्नि"),
+        ("अत्र", "गो अत्र", "गवात्र"),
+    ],
+)
+def test_go_before_a_vowel_retains_both_optional_forms(
+    second, prakriti_bhava, avan_adesha
+):
+    """6.1.122–123: गो before अ should retain प्रकृतिभाव and अवङादेश."""
+    results = S.sandhi("गो", second, DEVANAGARI)
     forms = {result[0] for result in results}
 
-    assert "गो अश्व" in forms
-    assert "गवाश्व" in forms
+    assert prakriti_bhava in forms
+    assert avan_adesha in forms
 
 
 
