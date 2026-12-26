@@ -23,3 +23,32 @@ def test_go_ashva_optional_sandhi():
 
     assert "गो अश्व" in forms
     assert "गवाश्व" in forms
+
+
+ 
+def test_visarga_before_p_uses_upadhmaniya_without_spurious_vowel():
+    """Before प/फ, 8.3.37 gives उपध्मानीय; do not infer सामर्थ्य."""
+    results = S.sandhi("अग्निः", "पूर्वेभिः", DEVANAGARI)
+    forms = [row[0] for row in results]
+
+    assert "अग्नि><पूर्वेभिः" in forms
+    assert "अग्निः पूर्वेभिः" in forms
+    assert all("अग्निइ" not in form for form in forms)
+    assert not any("अग्निष्पूर्वेभिः" == form for form in forms)
+
+
+def test_visarga_before_k_uses_jihvamuliya():
+    """Before क/ख, 8.3.37 gives जिह्वामूलीय, not उपध्मानीय."""
+    results = S.sandhi("अग्निः", "कर्म", DEVANAGARI)
+    assert any(row[0] == "अग्नि><कर्म" and "जिह्वामूलीय" in row[2] for row in results)
+
+
+def test_samarthya_svara_rule_is_explicit_opt_in():
+    """8.3.44 is emitted only when the caller establishes सामर्थ्य."""
+    default_results = S.sandhi("अग्निः", "पूर्वेभिः", DEVANAGARI)
+    samarthya_results = S.sandhi(
+        "अग्निः", "पूर्वेभिः", DEVANAGARI, samarthya=True
+    )
+
+    assert not any(row[0] == "अग्निष्पूर्वेभिः" for row in default_results)
+    assert any(row[0] == "अग्निष्पूर्वेभिः" for row in samarthya_results)
