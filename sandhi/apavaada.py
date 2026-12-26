@@ -737,7 +737,7 @@ def apavAdaniyamAH(an, samarthya=False):
         ans2 = "aXaSSirasI paxe (8.3.47):kupvo ><ka ><pO ca (8.3.37):kupvo ><ka ><pO ca (8.3.37)"
         cont = 0
 
-    if match := re.search(r"(.*[iu])H\\+([kKpP])(.*)", an):
+    if match := re.search(r"(.*[iu])H\+([kKpP])(.*)", an):
         # 8.3.44 (षत्व) is conditioned by सामर्थ्य. The word-final
         # इ/उ + visarga pattern alone is not enough to establish it.
         forms = []
